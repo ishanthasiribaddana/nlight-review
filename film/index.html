@@ -8,13 +8,19 @@
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:0}h2{font-size:28px;margin:0 0 12px}
 button{font:700 21px "Abhaya Libre",serif;min-height:48px;padding:8px 22px;border:0;border-radius:8px;background:#f0b429;color:#231800;cursor:pointer}#lang{background:none;color:#fff;border:1px solid #fff}
 .g{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;margin-top:28px}video{display:block;width:100%;background:#000;border-radius:10px}.g button{margin-top:14px;width:100%}p{max-width:60ch}#ans{margin-top:32px;background:#f9d98a;color:#231800;padding:16px 20px;border-radius:10px}
-@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}</style></head><body><main>
+@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}#cover{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;background:#0b2c20f2;cursor:pointer}#cover[hidden]{display:none}#cover i{width:120px;height:120px;border-radius:50%;background:#f0b429;display:grid;place-items:center}#cover i::before{content:"";border:26px solid #0000;border-left:42px solid #231800;border-right:0;margin-left:10px}#cover button{font-size:28px;padding:12px 32px}#cover span{font-size:20px}</style></head><body><main>
 <header><h1 id="h"></h1><button id="lang" type="button"></button></header><p id="p"></p>
 <div class="g"><section><h2 id="a"></h2><video id="v1" src="short.mp4" poster="short.jpg" preload="metadata" playsinline controls></video><button type="button" data-v="v1"></button></section>
-<section><h2 id="b"></h2><video id="v2" src="full.mp4" poster="full.jpg" preload="metadata" playsinline controls></video><button type="button" data-v="v2"></button></section></div><p id="ans"></p></main>
-<script>{const T={en:{h:'NLight film for review',p:'Press the yellow button. The film starts with sound. It has music only, there is no voice yet.',a:'Short, 34 seconds',b:'Full film, 94 seconds',play:'Play with sound',lang:'සිංහල',ans:'Please tell the person who sent you this what you think. If something should change, say which film and which second.'},
-si:{h:'අදහස් දැනගන්න NLight film එක',p:'කහ පාට button එක ඔබන්න. Film එක sound එක එක්ක පටන් ගන්නවා. තියෙන්නේ music විතරයි, voice එකක් තාම නැහැ.',a:'කෙටි එක, තත්පර 34',b:'සම්පූර්ණ film එක, තත්පර 94',play:'Sound එක්ක play කරන්න',lang:'English',ans:'ඔයාගේ අදහස, මේක එවපු කෙනාට කියන්න. වෙනස් කරන්න ඕන දෙයක් තියෙනවා නම්, මොන film එකේ, මොන තත්පරේද කියලත් කියන්න.'}};
+<section><h2 id="b"></h2><video id="v2" src="full.mp4" poster="full.jpg" preload="metadata" playsinline controls></video><button type="button" data-v="v2"></button></section></div><p id="ans"></p></main><div id="cover" hidden><i></i><button id="go" type="button"></button><span id="vol"></span></div>
+<script>{const T={en:{h:'NLight film for review',p:'Press the yellow button. The film starts with sound. It has music only, there is no voice yet.',a:'Short, 34 seconds',b:'Full film, 94 seconds',play:'Play with sound',go:'Start the film with sound',vol:'Please check that your speaker is on.',lang:'සිංහල',ans:'Please tell the person who sent you this what you think. If something should change, say which film and which second.'},
+si:{h:'අදහස් දැනගන්න NLight film එක',p:'කහ පාට button එක ඔබන්න. Film එක sound එක එක්ක පටන් ගන්නවා. තියෙන්නේ music විතරයි, voice එකක් තාම නැහැ.',a:'කෙටි එක, තත්පර 34',b:'සම්පූර්ණ film එක, තත්පර 94',play:'Sound එක්ක play කරන්න',go:'Sound එක්ක film එක පටන් ගන්න',vol:'ඔයාගේ speaker එක on ද බලන්න.',lang:'English',ans:'ඔයාගේ අදහස, මේක එවපු කෙනාට කියන්න. වෙනස් කරන්න ඕන දෙයක් තියෙනවා නම්, මොන film එකේ, මොන තත්පරේද කියලත් කියන්න.'}};
 let l='en';const $=i=>document.getElementById(i),B=[...document.querySelectorAll('[data-v]')],V=[...document.querySelectorAll('video')];
-const show=()=>{document.documentElement.lang=l;for(const k of['h','p','a','b','lang','ans'])$(k).textContent=T[l][k];B.forEach(b=>b.textContent=T[l].play)};
-B.forEach(b=>b.addEventListener('click',()=>{const v=$(b.dataset.v);V.forEach(x=>x!==v&&x.pause());v.muted=false;v.volume=1;v.currentTime=0;v.play().catch(()=>{})}));
+const show=()=>{document.documentElement.lang=l;for(const k of['h','p','a','b','lang','ans','go','vol'])$(k).textContent=T[l][k];B.forEach(b=>b.textContent=T[l].play)};
+const loud=v=>{V.forEach(x=>x!==v&&x.pause());v.muted=false;v.volume=1;v.currentTime=0;return v.play()};
+B.forEach(b=>b.addEventListener('click',()=>loud($(b.dataset.v)).catch(()=>{})));
+V.forEach(v=>{v.addEventListener('play',()=>{v.muted=false;v.volume=1},{once:true});v.addEventListener('play',()=>V.forEach(x=>x!==v&&x.pause()))});
+// Browsers may refuse sound before the first tap: then one tap anywhere on the cover starts the film.
+const first=$('v1'),cover=$('cover');
+cover.addEventListener('click',()=>{cover.hidden=true;loud(first).then(()=>first.scrollIntoView({block:'center'})).catch(()=>{})});
+loud(first).catch(e=>{if(e.name==='NotAllowedError'){cover.hidden=false;$('go').focus()}});
 $('lang').addEventListener('click',()=>{l=l==='en'?'si':'en';show()});show()}</script></body></html>
